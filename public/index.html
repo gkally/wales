@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Super Cash Mailer — Instant Send</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root { --primary-color: #4e54c8; --secondary-color: #8f94fb; }
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 1.5rem 0; }
+        .card { border-radius: 28px; border: none; box-shadow: 0 20px 40px rgba(0,0,0,0.25); overflow: hidden; backdrop-filter: blur(2px); }
+        .card-header { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; border-bottom: none; padding: 1.8rem; text-align: center; }
+        .card-body { padding: 2.2rem; }
+        .form-control, .form-control:focus { border-radius: 14px; border: 2px solid #e9ecef; padding: 0.75rem 1rem; transition: all 0.2s ease; }
+        .form-control:focus { border-color: var(--primary-color); box-shadow: 0 0 0 0.2rem rgba(78,84,200,0.2); }
+        .btn-send { background: linear-gradient(95deg, var(--primary-color), var(--secondary-color)); border: none; color: white; padding: 1rem 1.8rem; border-radius: 60px; font-weight: 700; font-size: 1.1rem; transition: transform 0.2s, box-shadow 0.2s; width: 100%; letter-spacing: 0.3px; }
+        .btn-send:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 22px rgba(0,0,0,0.25); }
+        .btn-send:disabled { opacity: 0.7; cursor: wait; }
+        .logo { font-size: 2.3rem; font-weight: 800; margin-bottom: 0.5rem; background: linear-gradient(135deg, #fff, #f0f2ff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .alert-custom { border-radius: 16px; border: none; padding: 1rem; margin-top: 1rem; }
+        .recipient-list { max-height: 150px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 14px; padding: 0.6rem; margin-top: 0.5rem; background: #fefefe; }
+        .recipient-item { background: #eef2ff; padding: 0.3rem 0.8rem; margin: 0.2rem 0.3rem; border-radius: 30px; display: inline-block; font-size: 0.85rem; font-weight: 500; color: #1f2b6e; }
+        .progress { height: 10px; border-radius: 20px; margin: 1.5rem 0 1rem; background: #e9ecef; }
+        .info-box { background: #f8f9ff; border-left: 5px solid var(--primary-color); padding: 1rem; border-radius: 18px; margin-bottom: 1.8rem; font-size: 0.88rem; }
+        .log-container { background: #10121c; border-radius: 20px; padding: 1rem; max-height: 320px; overflow-y: auto; font-family: 'SF Mono', 'Courier New', monospace; font-size: 0.8rem; margin-top: 1.2rem; }
+        .log-entry { padding: 0.45rem 0.7rem; margin-bottom: 0.5rem; border-left: 3px solid; border-radius: 12px; background: #1e1f2c; word-break: break-word; }
+        .log-success { border-left-color: #2ecc71; color: #c6f7d0; }
+        .log-error { border-left-color: #e74c3c; color: #ffc6c6; }
+        .log-info { border-left-color: #3b82f6; color: #cfe3ff; }
+        .log-warning { border-left-color: #f39c12; color: #ffe5b4; }
+        .stats-badge { background: #f0f3fa; border-radius: 40px; padding: 0.3rem 1rem; font-weight: 600; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+<div class="container py-2">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card">
+                <div class="card-header"><div class="logo">✨ Super Cash Mailer ✨</div><p class="mb-0 fs-6 fw-light">Global Earnings — Lightning Email Delivery</p></div>
+                <div class="card-body">
+                    <div id="alertContainer"></div>
+                    <div class="info-box"><i class="bi bi-shield-lock-fill me-2" style="color:#4e54c8;"></i> <strong>🔐 Secure & Instant</strong> — Use Gmail <strong>App Password</strong> (not your regular password).<br><a href="https://support.google.com/accounts/answer/185833" target="_blank" class="ms-1">Get app password guide</a><br><i class="bi bi-lightning-charge-fill me-1" style="color:#f1c40f;"></i> <strong>ZERO DELAYS:</strong> All emails sent <strong>instantly in parallel</strong>. Real-time logs.</div>
+                    <form id="instantEmailForm">
+                        <div class="row mb-3">
+                            <div class="col-md-6"><label class="form-label fw-semibold">Gmail Address</label><input type="email" class="form-control" id="gmail_email" placeholder="your.work@gmail.com" required></div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Gmail App Password</label><input type="password" class="form-control" id="gmail_password" placeholder="16-character app password" required></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6"><label class="form-label fw-semibold">Sender Name</label><input type="text" class="form-control" id="header_name" placeholder="Super Cash Platform" required></div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Email Subject</label><input type="text" class="form-control" id="subject" placeholder="Exclusive Global Opportunity" required></div>
+                        </div>
+                        <div class="mb-3"><label class="form-label fw-semibold">Recipient List (comma separated)</label><textarea class="form-control" id="recipients" rows="3" placeholder="partner1@example.com, contact@example.org" required></textarea><small class="text-muted mt-1">📧 Enter emails separated by commas.</small>
+                        <div id="recipientPreview" class="recipient-list" style="display: none;"><div id="recipientCount" class="mb-2 fw-semibold"></div><div id="recipientTags"></div></div></div>
+                        <div class="mb-4"><label class="form-label fw-semibold">Email Message (HTML supported)</label><textarea class="form-control" id="message_body" rows="6" placeholder="Dear user, welcome to Super Cash International..."></textarea></div>
+                        <div id="progressArea" style="display: none;"><div class="d-flex justify-content-between align-items-center mb-1"><span class="stats-badge"><i class="bi bi-envelope-paper"></i> Sending progress</span><span id="liveStatusText" class="stats-badge bg-white">Preparing...</span></div><div class="progress"><div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div></div></div>
+                        <div class="mt-3"><button type="submit" class="btn-send" id="instantSendBtn"><i class="bi bi-send-fill me-2"></i> SEND ALL INSTANTLY — NO DELAY</button></div>
+                    </form>
+                    <div class="mt-4"><h5 class="fw-semibold"><i class="bi bi-terminal-fill"></i> Live Transmission Log</h5><div id="liveLogs" class="log-container"><div class="log-entry log-info">⚡ Ready for INSTANT sending.</div></div></div>
+                    <div id="finalResults" class="mt-4" style="display: none;"><h5><i class="bi bi-bar-chart-steps"></i> Delivery Summary</h5><div id="finalResultsList"></div></div>
+                </div>
+                <div class="card-footer text-muted text-center"><small>🚀 Instant parallel delivery · No artificial delays · Super Cash International Earn Platform</small></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    (function() {
+        const form = document.getElementById('instantEmailForm');
+        const sendBtn = document.getElementById('instantSendBtn');
+        const recipientsTextarea = document.getElementById('recipients');
+        const recipientPreviewDiv = document.getElementById('recipientPreview');
+        const recipientTagsSpan = document.getElementById('recipientTags');
+        const recipientCountSpan = document.getElementById('recipientCount');
+        const progressArea = document.getElementById('progressArea');
+        const progressBarFill = document.querySelector('#progressArea .progress-bar');
+        const liveStatusSpan = document.getElementById('liveStatusText');
+        const liveLogsContainer = document.getElementById('liveLogs');
+        const alertContainer = document.getElementById('alertContainer');
+        const finalResultsDiv = document.getElementById('finalResults');
+        const finalResultsList = document.getElementById('finalResultsList');
+        
+        function addLogEntry(message, type = 'info') {
+            const logDiv = document.createElement('div');
+            logDiv.className = `log-entry log-${type}`;
+            const timestamp = new Date().toLocaleTimeString();
+            let icon = type==='success'?'✅':type==='error'?'❌':type==='warning'?'⚠️':'ℹ️';
+            logDiv.innerHTML = `${icon} [${timestamp}] ${escapeHtml(message)}`;
+            liveLogsContainer.appendChild(logDiv);
+            logDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+        function showAlert(type, message) { const wrapper = document.createElement('div'); wrapper.className = `alert alert-${type} alert-custom alert-dismissible fade show`; wrapper.innerHTML = `${escapeHtml(message)}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`; alertContainer.appendChild(wrapper); setTimeout(()=>wrapper.remove(),5000); }
+        function updateRecipientPreview() { const raw = recipientsTextarea.value; const emails = raw.split(',').map(e=>e.trim()).filter(e=>e&&e.includes('@')&&e.length>5); if(emails.length>0){ recipientPreviewDiv.style.display='block'; recipientCountSpan.textContent=`📬 Total recipients: ${emails.length}`; recipientTagsSpan.innerHTML=''; emails.forEach(email=>{ const tag=document.createElement('span'); tag.className='recipient-item'; tag.textContent=email; recipientTagsSpan.appendChild(tag); }); } else recipientPreviewDiv.style.display='none'; }
+        recipientsTextarea.addEventListener('input', updateRecipientPreview); updateRecipientPreview();
+        
+        async function sendSingleEmail(email, creds, senderName, subject, body) {
+            const response = await fetch('/send-email', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ gmail_email: creds.email, gmail_password: creds.password, header_name: senderName, subject: subject, message_body: body, recipients: email }) });
+            const data = await response.json();
+            if(data.success && data.results && data.results[0] && data.results[0].success) return { success: true, messageId: data.results[0].messageId };
+            else throw new Error(data.results?.[0]?.error || data.message || 'Send failed');
+        }
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if(sendBtn.disabled) return;
+            const gmailEmail = document.getElementById('gmail_email').value.trim();
+            const gmailPassword = document.getElementById('gmail_password').value.trim();
+            const senderName = document.getElementById('header_name').value.trim();
+            const subject = document.getElementById('subject').value.trim();
+            const messageBody = document.getElementById('message_body').value.trim();
+            const rawRecipients = document.getElementById('recipients').value;
+            if(!gmailEmail||!gmailPassword) { showAlert('danger','Gmail and App Password required'); return; }
+            let emails = rawRecipients.split(',').map(e=>e.trim()).filter(e=>e&&e.includes('@'));
+            if(emails.length===0) { showAlert('danger','No valid recipients'); return; }
+            emails = [...new Map(emails.map(e=>[e.toLowerCase(),e])).values()];
+            const credentials = { email: gmailEmail, password: gmailPassword };
+            sendBtn.disabled = true; sendBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i> SENDING INSTANTLY...';
+            progressArea.style.display = 'block'; finalResultsDiv.style.display = 'none';
+            addLogEntry(`🔥 INSTANT CAMPAIGN LAUNCHED — ${emails.length} recipients, 0ms delay, parallel execution.`,'info');
+            let successCount=0, failureCount=0; const resultsArray=[];
+            const promises = emails.map(async (email) => {
+                try { const result = await sendSingleEmail(email, credentials, senderName, subject, messageBody); successCount++; addLogEntry(`✅ SUCCESS → ${email} | ID: ${result.messageId}`,'success'); resultsArray.push({email,status:'success',details:result.messageId}); }
+                catch(err) { failureCount++; addLogEntry(`❌ FAILED → ${email} | ${err.message}`,'error'); resultsArray.push({email,status:'failed',details:err.message}); }
+                const percent = ((successCount+failureCount)/emails.length)*100;
+                progressBarFill.style.width=`${percent}%`; progressBarFill.textContent=`${Math.round(percent)}%`;
+                liveStatusSpan.textContent = `✅ ${successCount} sent · ❌ ${failureCount} failed · ${successCount+failureCount}/${emails.length}`;
+            });
+            await Promise.all(promises);
+            liveStatusSpan.textContent = `🎉 Completed! Success: ${successCount}, Failed: ${failureCount}`;
+            addLogEntry(`✨ CAMPAIGN FINISHED · ${successCount} delivered · ${failureCount} failed out of ${emails.length} recipients ✨`,'success');
+            finalResultsDiv.style.display = 'block'; finalResultsList.innerHTML = '';
+            resultsArray.forEach(item=>{ const box=document.createElement('div'); box.className=`alert ${item.status==='success'?'alert-success':'alert-danger'} alert-custom py-2 mb-2`; box.innerHTML=`<div><strong>${escapeHtml(item.email)}</strong> ${item.status==='success'?'✅ Success':'❌ Failed'}</div><div class="small">${escapeHtml(item.details)}</div>`; finalResultsList.appendChild(box); });
+            sendBtn.disabled = false; sendBtn.innerHTML = '<i class="bi bi-send-fill me-2"></i> SEND ALL INSTANTLY — NO DELAY';
+            showAlert(successCount===emails.length?'success':'warning', `Completed: ${successCount} sent, ${failureCount} failed.`);
+        });
+    })();
+</script>
+</body>
+</html>
